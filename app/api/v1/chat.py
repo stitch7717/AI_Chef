@@ -112,6 +112,10 @@ async def chat_stream(
 
     async def event_stream():
         full_reply = []
+        # 埋点上下文：让 Agent 工具（本地检索）能带上 user_id / session_id 上报事件
+        from app.core.tracking import reset_track_context, set_track_context
+
+        ctx_token = set_track_context(user.id, session.id)
         try:
             yield _sse("start", {"session_id": session.id, "thread": session.langgraph_thread_id})
             async for token in _stream_agent_events(agent, session, data.message, data.image_url):
@@ -144,6 +148,8 @@ async def chat_stream(
             except Exception:   # 兜底也要兜底：RAG 失败不影响错误事件
                 pass
             yield _sse("error", {"detail": f"对话生成失败：{type(e).__name__}: {e}"})
+        finally:
+            reset_track_context(ctx_token)
 
     return StreamingResponse(
         event_stream(),
@@ -172,7 +178,13 @@ async def chat_invoke(
 
     inputs = {"messages": [("user", build_content(data.message, data.image_url))]}
     config = {"configurable": {"thread_id": session.langgraph_thread_id}}
-    result = await agent.ainvoke(inputs, config)
+    from app.core.tracking import reset_track_context, set_track_context
+
+    ctx_token = set_track_context(user.id, session.id)
+    try:
+        result = await agent.ainvoke(inputs, config)
+    finally:
+        reset_track_context(ctx_token)
     reply_text = result["messages"][-1].content
     if isinstance(reply_text, list):
         reply_text = "".join(p.get("text", "") for p in reply_text if isinstance(p, dict))

@@ -10,6 +10,7 @@ const routes = [
       { path: 'chat', name: 'chat', component: () => import('../views/ChatView.vue'), meta: { title: 'AI 对话' } },
       { path: 'pantry', name: 'pantry', component: () => import('../views/PantryView.vue'), meta: { title: '我的库存' } },
       { path: 'recipes', name: 'recipes', component: () => import('../views/RecipesView.vue'), meta: { title: '菜谱库' } },
+      { path: 'preferences', name: 'preferences', component: () => import('../views/PreferencesView.vue'), meta: { title: '口味记忆' } },
     ],
   },
   // 兜底：未知路径回到首页（避免白屏）

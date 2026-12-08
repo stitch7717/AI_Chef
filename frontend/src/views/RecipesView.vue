@@ -102,6 +102,7 @@ import { ref, onMounted } from 'vue'
 import ElMessage from 'element-plus/es/components/message'
 import { Search } from '@element-plus/icons-vue'
 import { api, errMsg } from '../api'
+import { track } from '../utils/track'
 
 const recipes = ref([])
 const favIds = ref(new Set())
@@ -200,7 +201,13 @@ async function loadFavs() {
 
 onMounted(async () => { await Promise.all([load(), loadFavs()]) })
 
-function showDetail(r) { detail.value = r; myRating.value = 4; detailVisible.value = true }
+function showDetail(r) {
+  detail.value = r
+  myRating.value = 4
+  detailVisible.value = true
+  // 埋点：浏览深度——每次会话查看的菜谱数
+  track('recipe_view', { recipe_id: r.id, name: r.name, mode: mode.value }, { page: 'recipes' })
+}
 
 async function toggleFav(r) {
   try {

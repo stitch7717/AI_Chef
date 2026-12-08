@@ -91,6 +91,21 @@ async def search_local_recipes(query: str) -> str:
     """在本地菜谱库中按语义检索菜谱。当用户提到食材、想吃的菜、做法时优先使用本工具；
     只有本地没有合适结果时才使用联网搜索。"""
     results = await search_recipes_by_vector(query)
+
+    # 服务端埋点：命中率指标的数据来源（只有这里知道是否命中本地库）
+    from app.core.tracking import record_event
+
+    await record_event(
+        "search_result",
+        props={
+            "source": "local",
+            "hit": bool(results),
+            "top_similarity": round(results[0]["similarity"], 3) if results else None,
+            "query_len": len(query),
+        },
+        page="chat",
+    )
+
     if not results:
         return "本地菜谱库未命中（相似度低于阈值），请改用联网搜索。"
     lines = []

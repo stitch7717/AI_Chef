@@ -120,6 +120,7 @@ import ElMessageBox from 'element-plus/es/components/message-box'
 import { Delete, Close, Picture, Plus, Promotion } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 import { api, streamChat, uploadImage, errMsg } from '../api'
+import { track } from '../utils/track'
 
 const sessions = ref([])
 const currentId = ref(null)
@@ -181,6 +182,8 @@ onMounted(async () => {
   sessions.value = data
   if (data.length) await switchSession(data[0].id)
   else await newSession()
+  // 埋点：进入对话页即视为一次会话开始（次日复用率的分母）
+  track('session_start', { source: 'chat' }, { page: 'chat', sessionId: currentId.value })
 })
 
 async function refreshSessions() {
@@ -235,6 +238,13 @@ async function send() {
   const text = input.value.trim()
   if (!text && !pendingImage.value) return
   if (streaming.value) return
+
+  // 埋点：入口选择率——用户是用「拍照」还是「文字描述」发起提问
+  track(
+    'entry_selected',
+    { entry: pendingImage.value ? 'photo' : 'text', has_text: Boolean(text) },
+    { page: 'chat', sessionId: currentId.value }
+  )
 
   // 本地先显示用户消息
   messages.value.push({ id: Date.now(), role: 'user', content: text || '（发了一张图）', image_url: pendingImage.value || null })

@@ -34,6 +34,16 @@ export const api = {
 
   // ---- 图片直传 ----
   presign: (filename) => http.get('/api/v1/oss/presign', { params: { filename } }),
+
+  // ---- 偏好记忆（记忆可见入口） ----
+  listPreferences: (kind) => http.get('/api/v1/preferences', { params: kind ? { kind } : {} }),
+  addPreference: (data) => http.post('/api/v1/preferences', data),
+  updatePreference: (id, value) => http.patch(`/api/v1/preferences/${id}`, { value }),
+  deletePreference: (id) => http.delete(`/api/v1/preferences/${id}`),
+
+  // ---- 埋点指标（复盘用） ----
+  eventMetrics: (days = 7) => http.get('/api/v1/events/metrics', { params: { days } }),
+  recentEvents: (name, days = 1) => http.get('/api/v1/events/recent', { params: { name, days } }),
 }
 
 /**

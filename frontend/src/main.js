@@ -7,6 +7,7 @@ import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
 import App from './App.vue'
 import router from './router'
+import { track } from './utils/track'
 
 const app = createApp(App)
 app.use(createPinia())
@@ -24,3 +25,6 @@ window.addEventListener('unhandledrejection', (e) => {
 })
 
 app.mount('#app')
+
+// 埋点：应用启动（未登录也会上报，用于落地页到注册的转化观察）
+track('app_open', { logged_in: Boolean(localStorage.getItem('token')) }, { page: 'app' })

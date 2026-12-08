@@ -24,7 +24,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.ratelimit import limiter
-from app.api.v1 import auth, chat, favorites, feedbacks, oss, pantry, recipes, sessions
+from app.api.v1 import auth, chat, events, favorites, feedbacks, oss, pantry, preferences, recipes, sessions
 from app.core.config import settings
 
 
@@ -108,7 +108,8 @@ def create_app() -> FastAPI:
 
     # 挂载业务路由（统一前缀 /api/v1，方便以后出 v2）
     for r in (auth.router, sessions.router, pantry.router,
-              recipes.router, favorites.router, feedbacks.router, chat.router, oss.router):
+              recipes.router, favorites.router, feedbacks.router, chat.router, oss.router,
+              preferences.router, events.router):
         application.include_router(r, prefix="/api/v1")
 
     return application

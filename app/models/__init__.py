@@ -5,6 +5,8 @@ from app.models.user import User
 from app.models.chat import ChatSession, Message
 from app.models.pantry import PantryItem
 from app.models.recipe import Recipe, Favorite, Feedback
+from app.models.event import Event
+from app.models.preference import UserPreference
 
 __all__ = [
     "Base",
@@ -15,4 +17,6 @@ __all__ = [
     "Recipe",
     "Favorite",
     "Feedback",
+    "Event",
+    "UserPreference",
 ]

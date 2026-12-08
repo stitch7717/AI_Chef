@@ -20,6 +20,9 @@
         <el-menu-item index="/recipes">
           <el-icon><Compass /></el-icon><span>发现菜谱</span>
         </el-menu-item>
+        <el-menu-item index="/preferences">
+          <el-icon><Star /></el-icon><span>口味记忆</span>
+        </el-menu-item>
       </el-menu>
 
       <div class="user-card">
@@ -56,7 +59,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Goods, Compass, SwitchButton } from '@element-plus/icons-vue'
+import { ChatDotRound, Goods, Compass, Star, SwitchButton } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth'
 import { api } from '../api'
 
